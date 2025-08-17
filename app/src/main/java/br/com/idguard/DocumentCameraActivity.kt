@@ -16,6 +16,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
@@ -28,6 +29,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
@@ -35,6 +37,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.zIndex
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
@@ -406,45 +409,42 @@ fun DocumentSideIndicators(
     modifier: Modifier = Modifier
 ) {
     Box(modifier = modifier) {
-        // Centered indicators above the rectangle
+
+        // ANIMAÇÃO DE SCAN: fica por baixo
+        Box(
+            modifier = Modifier
+                .align(Alignment.Center)
+                .fillMaxWidth()
+                .aspectRatio( 1.6f) // mesmo ratio que vc usa
+                .clip(RoundedCornerShape(16.dp))
+        ) {
+            ScanningLineWithTrail(
+                modifier = Modifier.fillMaxSize(), // ocupa toda a área do box acima
+                speedMs = 2000,
+                lineThickness =  3f,
+                trailCount =  12,
+                trailGap =  5f
+            )
+        }
+
+        // INDICADORES: ficam por cima
         Row(
             modifier = Modifier
                 .align(Alignment.Center)
-                .offset(y = (-120).dp) // Position above the rectangle
-                .fillMaxWidth(),
+                .offset(y = (-120).dp)
+                .fillMaxWidth()
+                .zIndex(1f), // garante que fique acima, se quiser
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // VERSO indicator
             Card(
                 colors = CardDefaults.cardColors(
-                    containerColor = if (currentSide == DocumentSide.BACK) 
-                        Color.Green.copy(alpha = 0.8f) 
-                    else 
+                    containerColor = if (currentSide == DocumentSide.BACK)
+                        Color.Green.copy(alpha = 0.8f)
+                    else
                         Color.Black.copy(alpha = 0.7f)
                 ),
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp)
-            ) {
-                Text(
-                    text = "VERSO",
-                    color = Color.White,
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = if (currentSide == DocumentSide.BACK) FontWeight.Bold else FontWeight.Normal,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                )
-            }
-            
-            Spacer(modifier = Modifier.width(24.dp))
-            
-            // FRENTE indicator
-            Card(
-                colors = CardDefaults.cardColors(
-                    containerColor = if (currentSide == DocumentSide.FRONT) 
-                        Color.Green.copy(alpha = 0.8f) 
-                    else 
-                        Color.Black.copy(alpha = 0.7f)
-                ),
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp)
+                shape = RoundedCornerShape(8.dp)
             ) {
                 Text(
                     text = "FRENTE",
@@ -454,8 +454,29 @@ fun DocumentSideIndicators(
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                 )
             }
+
+            Spacer(modifier = Modifier.width(24.dp))
+
+            Card(
+                colors = CardDefaults.cardColors(
+                    containerColor = if (currentSide == DocumentSide.FRONT)
+                        Color.Green.copy(alpha = 0.8f)
+                    else
+                        Color.Black.copy(alpha = 0.7f)
+                ),
+                shape = RoundedCornerShape(8.dp)
+            ) {
+                Text(
+                    text = "VERSO",
+                    color = Color.White,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = if (currentSide == DocumentSide.BACK) FontWeight.Bold else FontWeight.Normal,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                )
+            }
         }
     }
+
 }
 
 private fun captureAndValidateImage(
