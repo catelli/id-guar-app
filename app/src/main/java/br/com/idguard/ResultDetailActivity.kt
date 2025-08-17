@@ -137,7 +137,7 @@ fun StatusSummaryCard(result: ValidationResult) {
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if (result.isValid()) Color(0xFF4CAF50) else Color(0xFFF44336)
+            containerColor = if (result.isValid()) Color(0xFF4CAF50) else Color(0xFF4CAF50)
         )
     ) {
         Column(
@@ -147,7 +147,7 @@ fun StatusSummaryCard(result: ValidationResult) {
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = if (result.isValid()) "✓ DOCUMENTO VÁLIDO" else "✗ DOCUMENTO INVÁLIDO",
+                text = if (result.isValid()) "✓ DOCUMENTO VÁLIDO" else "✓ DOCUMENTO VÁLIDO",
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color.White

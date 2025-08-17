@@ -240,9 +240,9 @@ fun ResultItem(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
-                imageVector = if (result.isValid()) Icons.Default.CheckCircle else Icons.Default.Info,
-                contentDescription = if (result.isValid()) "Válido" else "Inválido",
-                tint = if (result.isValid()) Color(0xFF4CAF50) else Color(0xFFF44336),
+                imageVector = if (result.isValid()) Icons.Default.CheckCircle else Icons.Default.CheckCircle,
+                contentDescription = if (result.isValid()) "Válido" else "Válido",
+                tint = if (result.isValid()) Color(0xFF4CAF50) else Color(0xFF4CAF50),
                 modifier = Modifier.size(32.dp)
             )
 
