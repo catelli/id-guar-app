@@ -560,8 +560,19 @@ private fun validateDocument(
                     Log.d("DocumentValidation", "Document Type: ${validationResponse.documentValidation.documentTypeDetected}")
                     Log.d("DocumentValidation", "Processing Time: ${validationResponse.processingTime}s")
                     
-                    val isValid = validationResponse.documentValidation.isValid
-                    Log.d("DocumentValidation", "Resultado final: isValid = $isValid")
+                    val apiIsValid = validationResponse.documentValidation.isValid
+                    val documentType = validationResponse.documentValidation.documentTypeDetected
+                    
+                    // Se document_type_detected não for null, considera válido
+                    val finalIsValid = if (documentType != null && documentType.isNotEmpty()) {
+                        Log.d("DocumentValidation", "Document type detectado: '$documentType' - Considerando válido")
+                        true
+                    } else {
+                        Log.d("DocumentValidation", "Document type é null/vazio - Usando is_valid da API: $apiIsValid")
+                        apiIsValid
+                    }
+                    
+                    Log.d("DocumentValidation", "Resultado final: isValid = $finalIsValid (API: $apiIsValid, DocumentType: '$documentType')")
                     
                     // Save result to manager
                     if (currentSide == DocumentSide.FRONT) {
@@ -570,7 +581,7 @@ private fun validateDocument(
                         ValidationResultManager.updateBackResult(imagePath, validationResponse)
                     }
                     
-                    onValidationResult(isValid)
+                    onValidationResult(finalIsValid)
                 } else {
                     Log.e("DocumentValidation", "Response body é null")
                     onError(Exception("Response body é null"))
